@@ -62,7 +62,9 @@ class CLI():
         print('\nCheck Compatibility ...')
         if self.get_model_size_mb(self.onnx_file_size) > self.max_model_size_mb:
             self.compatibility_flag = False
-            self.incompatibility_reasons.append(f'Model size exceeds max limit')
+            print(f'Model size exceeds the maximum limit: {self.get_model_size_mb(self.onnx_file_size):.2f} MB > {self.max_model_size_mb} MB')
+        else:
+            print(f'Model size is within the limit: {self.get_model_size_mb(self.onnx_file_size):.2f} MB <= {self.max_model_size_mb} MB')
         
         for op in self.get_node_list():
             if op in self.unsupported_ops:
@@ -74,11 +76,14 @@ class CLI():
             for reason in self.incompatibility_reasons:
                 print(reason)
             print(f'Unsupported operations ratio: {self.get_unsupported_ratio():.2f}%')
+        else:
+            print('No unsupported operations found.')
 
         if self.compatibility_flag:
             print('Error Not Found')
             print('\nThe ONNX Model Is COMPATIBLE.')
         else:
+            print('Error Found')
             print('\nThe ONNX Model Is INCOMPATIBLE.')
 
     def summary(self):
@@ -94,10 +99,10 @@ class CLI():
         if self.unsupported_ops_num > 0:
             self.compatibility_flag = False
 
-        print('******************** Real *  Max  *')
-        print(f'* Model Size(MB)   *  {self.get_model_size_mb(self.onnx_file_size):.0f}' + '  * ' + f'  {self.max_model_size_mb}   *')
-        print('******************** Num  * Ratio * ')
-        print(f'* Unsupported Ops  *  {self.unsupported_ops_num}' + '   * ' + f'{self.get_unsupported_ratio():.1f}%  *')
+        print('******************** Measured *  Max  *')
+        print(f'* Model Size(MB)   *    {self.get_model_size_mb(self.onnx_file_size):.0f}' + '     *' + f'  {self.max_model_size_mb}  *')
+        print('******************** Num ops  * Ratio * ')
+        print(f'* Unsupported Ops  *    {self.unsupported_ops_num}' + '     * ' + f'{self.get_unsupported_ratio():.1f}%  *')
         print('***********************************')
         print('* Is Compatible?   * ', 'O' if self.compatibility_flag else 'X', ' *')
         print('**************************')
